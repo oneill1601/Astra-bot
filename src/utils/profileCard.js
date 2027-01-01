@@ -148,10 +148,81 @@ function drawRoom(ctx) {
   // warm string lights
   for(let i=0;i<8;i++){const x=270+i*52;rect(ctx,x,35+(i%2)*12,5,5,"#f4d18d");}
 }
+function pixelCluster(ctx, x, y, pattern, palette, scale = 8) {
+  pattern.forEach((row, ry) => [...row].forEach((cell, rx) => {
+    if (cell !== ".") rect(ctx, x + rx * scale, y + ry * scale, scale, scale, palette[Number(cell)] || cell);
+  }));
+}
+function addPixelDetail(ctx, type) {
+  // Layered pixel clusters, highlights and small environmental props.
+  if (type === "sakura") {
+    // Roof tiles, lanterns, stepping stones and blossom highlights.
+    for (let x = 752; x < 958; x += 24) {
+      rect(ctx, x, 190, 16, 5, "#f0b8d0"); rect(ctx, x + 5, 198, 10, 4, "#8c5478");
+    }
+    [[778,220],[920,220],[778,258],[920,258]].forEach(([x,y]) => {
+      rect(ctx,x,y,12,24,"#6e365d"); rect(ctx,x-4,y,20,5,"#f6b8d0"); rect(ctx,x+3,y+7,6,9,"#ffd9a6");
+    });
+    for(let i=0;i<34;i++){const x=(i*71+24)%1180,y=80+(i*53)%205;rect(ctx,x,y,8,8,"#ffd5e5");rect(ctx,x+8,y+4,8,5,"#e98eb8");}
+    for(let i=0;i<12;i++){const x=360+i*39;rect(ctx,x,300+(i%3)*5,20,3,"#b77da6");}
+    rect(ctx,0,317,1200,1,"#d68eb0");
+  }
+  if (type === "city") {
+    // Window grids, rooftop antennas, signs and puddle reflections.
+    for(let x=8;x<1180;x+=46){const h=145+(x%5)*18;rect(ctx,x,318-h,3,14,"#34476c");rect(ctx,x-5,318-h,13,3,"#6be4ed");}
+    for(let x=25;x<1170;x+=37) for(let y=145+(x%4)*12;y<295;y+=31) {
+      rect(ctx,x,y,8,12,(x+y)%3?"#55dce8":"#f47acb");rect(ctx,x+2,y+2,4,8,"#d8faff");
+    }
+    [[110,160],[340,100],[720,135],[1060,145]].forEach(([x,y])=>{rect(ctx,x,y,5,30,"#6c7eaa");rect(ctx,x-8,y+25,21,5,"#ff75d1");});
+    for(let i=0;i<30;i++){const x=(i*43+15)%1180;rect(ctx,x,306+(i%3)*4,12+(i%4)*8,2,i%2?"#58dce8":"#e96ac5");}
+    rect(ctx,0,298,1200,3,"#536b91");
+  }
+  if (type === "castle") {
+    // Stone masonry, crenellations, ivy, banners and torchlight.
+    for(let y=125;y<300;y+=22) for(let x=770+(y%2)*12;x<1010;x+=38) {
+      rect(ctx,x,y,28,3,"#566176");rect(ctx,x+4,y+4,8,2,"#1d293b");
+    }
+    for(let x=752;x<1030;x+=34){rect(ctx,x,104,18,12,"#48546a");rect(ctx,x+4,107,10,3,"#738096");}
+    [[748,190],[1020,183]].forEach(([x,y])=>{rect(ctx,x,y,6,36,"#5c453e");rect(ctx,x-5,y-8,16,10,"#ffbd70");rect(ctx,x-2,y-5,10,5,"#fff0ad");});
+    for(let i=0;i<20;i++){const x=(i*59+12)%1180,y=278+(i%4)*8;rect(ctx,x,y,18,4,"#344c45");rect(ctx,x+6,y-5,6,7,"#56705a");}
+    rect(ctx,0,316,1200,2,"#d49a77");
+  }
+  if (type === "islands") {
+    // Rune marks, crystal facets, drifting particles and waterfall foam.
+    for(let i=0;i<22;i++){const x=(i*53+60)%1160,y=40+(i*37)%240;rect(ctx,x,y,4,4,"#fff0ff");rect(ctx,x+8,y+5,3,3,"#8deaff");}
+    [[160,205],[545,145],[920,215]].forEach(([x,y])=>{
+      for(let i=0;i<5;i++){rect(ctx,x+i*34,y+13,22,3,"#b5a8f4");rect(ctx,x+8+i*34,y+20,12,3,"#35376c");}
+    });
+    for(let x=164;x<190;x+=8) for(let y=250;y<302;y+=16) rect(ctx,x,y,4,8,"#b5faff");
+    for(let x=604;x<634;x+=8) for(let y=200;y<270;y+=16) rect(ctx,x,y,4,8,"#b5faff");
+    for(let i=0;i<12;i++){const x=400+i*24;rect(ctx,x,290+(i%3)*5,9,3,"#a58ce9");}
+  }
+  if (type === "forest") {
+    // Bark grooves, layered leaf pixels, glowing spores and path stones.
+    [[40,85],[1050,65],[250,135],[880,125]].forEach(([x,y])=>{
+      for(let i=0;i<8;i++){rect(ctx,x+(i%3)*9,y+i*18,4,13,"#315044");rect(ctx,x+20+(i%2)*7,y+i*16,3,10,"#42664b");}
+    });
+    for(let i=0;i<50;i++){const x=(i*47+13)%1180,y=25+(i*61)%240;rect(ctx,x,y,8,5,i%2?"#477d58":"#6a9864");rect(ctx,x+4,y-4,8,5,"#8ab77a");}
+    for(let i=0;i<14;i++){const x=520+i*12,y=260+(i%4)*9;rect(ctx,x,y,9,4,"#b9a985");}
+    [[310,275],[865,265],[100,245],[1120,230]].forEach(([x,y])=>{rect(ctx,x,y,4,4,"#e5f7a9");rect(ctx,x-4,y+4,12,3,"rgba(180,255,160,.5)");});
+    rect(ctx,0,316,1200,2,"#52785c");
+  }
+  if (type === "room") {
+    // Window frame highlights, books, desk clutter, rug and cozy pixel lights.
+    for(let i=0;i<18;i++){const x=730+(i*19)%330,y=65+(i*23)%170;rect(ctx,x,y,3,10,"#b6d9e9");}
+    for(let i=0;i<9;i++){const x=62+i*16;rect(ctx,x,135,10,4,"#d5b887");rect(ctx,x+2,142,6,8,"#40344a");}
+    rect(ctx,250,187,90,4,"#f8dba0");rect(ctx,288,157,5,28,"#f3c77e");
+    rect(ctx,380,210,38,5,"#b78d78");rect(ctx,390,202,22,8,"#e6c8a0");
+    rect(ctx,470,290,180,8,"#8b7180");rect(ctx,455,298,210,10,"#3a3548");
+    for(let i=0;i<10;i++){const x=280+i*47;rect(ctx,x,34+(i%2)*9,8,8,"#ffe2a1");rect(ctx,x+2,42+(i%2)*9,4,5,"#d59d63");}
+    rect(ctx,0,316,1200,2,"#a18b83");
+  }
+}
 function drawBackground(ctx, id) {
   const type = (BACKGROUNDS[id] || BACKGROUNDS.prede_1).type;
   const scenes = { sakura: drawSakura, city: drawCity, castle: drawCastle, islands: drawIslands, forest: drawForest, room: drawRoom };
   scenes[type](ctx);
+  addPixelDetail(ctx, type);
   // Subtle dark veil keeps the profile text readable without flattening the scene.
   const shade = ctx.createLinearGradient(0, 0, 0, 318);
   shade.addColorStop(0, "rgba(5,7,18,.08)"); shade.addColorStop(1, "rgba(5,7,18,.28)");
