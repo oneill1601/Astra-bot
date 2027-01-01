@@ -13,6 +13,7 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) {
 client.once(Events.ClientReady, c => console.log(`Astra V1 conectado como ${c.user.tag}`));
 client.on(Events.InteractionCreate, async interaction => {
   if (!interaction.isChatInputCommand()) return;
+  if (process.env.GUILD_ID && interaction.guildId !== process.env.GUILD_ID) return;
   const command = client.commands.get(interaction.commandName);
   if (!command) return;
   try { await command.execute(interaction); }
@@ -25,6 +26,7 @@ client.on(Events.InteractionCreate, async interaction => {
 });
 client.on(Events.MessageCreate, message => {
   if (!message.guild || message.author.bot) return;
+  if (process.env.GUILD_ID && message.guild.id !== process.env.GUILD_ID) return;
   try { recordActivity(message.author.id, message); }
   catch (error) { console.error("Error registrando actividad:", error); }
 });
