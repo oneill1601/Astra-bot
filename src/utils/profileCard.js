@@ -263,8 +263,8 @@ async function createProfileCard(user, stats, rank, options = {}) {
   ctx.fillStyle="rgba(8,7,17,.96)";ctx.fillRect(20,318,1160,182);ctx.fillStyle="rgba(213,188,255,.75)";ctx.fillRect(20,316,1160,2);
   ctx.fillStyle="#c6a5f4";ctx.fillRect(58,314,52,6);ctx.fillRect(1090,314,52,6);ctx.fillStyle="#bba4d9";
   ctx.font="bold 13px monospace";ctx.fillText("ESTADÍSTICAS",58,354);ctx.fillStyle="rgba(201,179,232,.22)";ctx.fillRect(58,365,1084,1);
-  [["REPUTACIÓN TOTAL",stats.reputation],["RECONOCIMIENTOS",stats.social_rep],["ACTIVIDAD",stats.activity_rep],["POSICIÓN",rank?"#"+rank:"—"]].forEach((v,i)=>drawStat(ctx,[62,342,622,902][i],v[0],v[1],236));
-  ctx.fillStyle="rgba(201,179,232,.25)";[322,602,882].forEach(x=>ctx.fillRect(x,389,1,82));
+  [["REPUTACIÓN TOTAL",stats.reputation],["RECONOCIMIENTOS",stats.social_rep],["ACTIVIDAD",stats.activity_rep],["POSICIÓN",rank?"#"+rank:"—"],["TÍTULOS",stats.titles??0]].forEach((v,i)=>drawStat(ctx,[62,282,502,722,942][i],v[0],v[1],196));
+  ctx.fillStyle="rgba(201,179,232,.25)";[262,482,702,922].forEach(x=>ctx.fillRect(x,389,1,82));
   return canvas.toBuffer("image/png");
 }
 module.exports={createProfileCard,BACKGROUNDS};
