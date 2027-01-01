@@ -1,7 +1,10 @@
 const fs = require("node:fs");
+const path = require("node:path");
 const { createCanvas, loadImage } = require("@napi-rs/canvas");
 
 const WIDTH = 1200, HEIGHT = 520, PIXEL = 8;
+const BACKGROUND_SHEET = path.join(__dirname, "../../assets/profile-backgrounds/astra-backgrounds.png");
+const BACKGROUND_TILE_WIDTH = 600, BACKGROUND_TILE_HEIGHT = 159;
 const BACKGROUNDS = {
   prede_1: { name: "Santuario lunar", type: "sakura" },
   prede_2: { name: "Neo Tokyo", type: "city" },
@@ -236,11 +239,18 @@ function drawStat(ctx, x, label, value, width) {
 }
 async function createProfileCard(user, stats, rank, options = {}) {
   const canvas=createCanvas(WIDTH,HEIGHT),ctx=canvas.getContext("2d"),backgroundPath=options.backgroundPath;
+  const backgroundId=options.backgroundId||"prede_1";
   if(backgroundPath&&fs.existsSync(backgroundPath)){
     const bg=await loadImage(backgroundPath),scale=Math.max(1000/bg.width,300/bg.height);
     ctx.drawImage(bg,0,0,bg.width*scale,bg.height*scale);
     ctx.fillStyle="rgba(10,8,22,.56)";ctx.fillRect(0,0,WIDTH,318);
-  } else drawBackground(ctx,options.backgroundId||"prede_1");
+  } else if(fs.existsSync(BACKGROUND_SHEET)&&BACKGROUNDS[backgroundId]){
+    const bg=await loadImage(BACKGROUND_SHEET);
+    const index=Object.keys(BACKGROUNDS).indexOf(backgroundId);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(bg,(index%3)*BACKGROUND_TILE_WIDTH,Math.floor(index/3)*BACKGROUND_TILE_HEIGHT,BACKGROUND_TILE_WIDTH,BACKGROUND_TILE_HEIGHT,0,0,WIDTH,318);
+    ctx.fillStyle="rgba(7,8,20,.28)";ctx.fillRect(0,0,WIDTH,318);
+  } else drawBackground(ctx,backgroundId);
   ctx.strokeStyle="rgba(224,204,255,.42)";ctx.lineWidth=2;ctx.strokeRect(18,18,1164,484);
   ctx.fillStyle="#b99ae8";ctx.fillRect(18,18,42,4);ctx.fillRect(18,18,4,42);ctx.fillRect(1140,498,42,4);ctx.fillRect(1178,460,4,42);
   ctx.fillStyle="#d9c4fa";ctx.font="bold 17px monospace";ctx.fillText("ASTRA  /  MEMBER PROFILE",58,62);
