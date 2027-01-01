@@ -81,11 +81,10 @@ async function createProfileCard(user, stats, rank, options = {}) {
   ctx.arc(1090, 83, 25, 0, Math.PI * 2);
   ctx.fillStyle = "#eadcff";
   ctx.fill();
-  ctx.globalCompositeOperation = "destination-out";
   ctx.beginPath();
   ctx.arc(1102, 73, 23, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(25, 18, 43, 0.92)";
   ctx.fill();
-  ctx.globalCompositeOperation = "source-over";
 
   // Avatar with a clean circular crop.
   const avatarUrl = user.displayAvatarURL({ extension: "png", size: 256 });
