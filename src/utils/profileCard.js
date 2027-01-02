@@ -257,8 +257,8 @@ async function createProfileCard(user, stats, rank, options = {}) {
   }catch(e){console.error("No se pudo cargar el avatar:",e.message);ctx.fillStyle="#6d568d";ctx.beginPath();ctx.arc(145,188,69,0,Math.PI*2);ctx.fill();}
   const name=user.globalName||user.username;ctx.fillStyle="#fff";ctx.font="bold 39px monospace";ctx.fillText(name.length>23?name.slice(0,21)+"…":name,250,166);
   ctx.fillStyle="#c7b8dc";ctx.font="19px monospace";ctx.fillText("@"+user.username,252,202);
-  ctx.fillStyle="rgba(190,155,239,.15)";ctx.fillRect(250,224,250,38);ctx.fillStyle="#d8c0fa";ctx.font="bold 14px monospace";
-  ctx.fillText(rank?"✦ MEMBER  #"+rank:"✦ MEMBER OF ASTRA",266,248);
+  ctx.fillStyle="rgba(190,155,239,.15)";ctx.fillRect(250,224,330,38);ctx.fillStyle=options.titleColor||"#d8c0fa";ctx.font="bold 14px monospace";
+  const equippedTitle=options.titleName||"Member of Astra";ctx.fillText(equippedTitle.length>30?equippedTitle.slice(0,28)+"…":equippedTitle,266,248);
   ctx.fillStyle="rgba(238,228,255,.76)";ctx.font="16px monospace";ctx.fillText("TU LUGAR EN LA COMUNIDAD. TU HISTORIA EN ASTRA.",58,292);
   ctx.fillStyle="rgba(8,7,17,.96)";ctx.fillRect(20,318,1160,182);ctx.fillStyle="rgba(213,188,255,.75)";ctx.fillRect(20,316,1160,2);
   ctx.fillStyle="#c6a5f4";ctx.fillRect(58,314,52,6);ctx.fillRect(1090,314,52,6);ctx.fillStyle="#bba4d9";
