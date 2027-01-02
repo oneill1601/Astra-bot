@@ -75,4 +75,11 @@ function unequipTitle(userId){
   db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
   db.prepare("UPDATE user_profile_settings SET title_id=NULL WHERE user_id=?").run(userId);
 }
+function adjustAdminReputation(userId,amount){
+  if(!Number.isInteger(amount)||amount===0)return {ok:false,error:"La cantidad debe ser un número entero distinto de cero."};
+  const user=getUser(userId);
+  if(amount<0&&user.reputation<Math.abs(amount))return {ok:false,error:`El usuario solo tiene ${user.reputation} REP; no se puede quitar esa cantidad.`};
+  db.prepare("UPDATE users SET reputation=reputation+?,admin_rep=admin_rep+? WHERE user_id=?").run(amount,amount,userId);
+  return {ok:true,reputation:user.reputation+amount};
+}
 module.exports={db,getUser,adjustAdminReputation,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
