@@ -14,6 +14,7 @@ for (const file of fs.readdirSync(dir).filter(f => f.endsWith(".js"))) {
   const command = require(path.join(dir, file)); client.commands.set(command.data.name, command);
 }
 async function announceTitles(channel, userId, titleIds) {
+  if (!channel?.send) return;
   for (const titleId of titleIds) {
     const title = TITLES[titleId];
     if (!title) continue;
@@ -68,7 +69,7 @@ client.on(Events.VoiceStateUpdate, (oldState, newState) => {
     } else if (oldState.channelId && !newState.channelId) {
       finishVoiceSession(oldState.id, Date.now());
       const unlocked = checkTitleUnlocks(oldState.id);
-      if (unlocked.length) announceTitles(newState.guild.systemChannel, oldState.id, unlocked);
+      if (unlocked.length && newState.guild.systemChannel) announceTitles(newState.guild.systemChannel, oldState.id, unlocked);
     }
   } catch (error) { console.error("Error registrando tiempo de voz:", error); }
 });
