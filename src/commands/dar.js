@@ -19,10 +19,26 @@ module.exports = {
               { name: "Elegía de Dioso", value: "elegia_dioso" },
               { name: "Panita", value: "panita" }
             ))
+    )
+    .addSubcommand(sub =>
+      sub.setName("rep").setDescription("Dar REP a un miembro sin descontarla a nadie.")
+        .addUserOption(option => option.setName("usuario").setDescription("Quién recibirá la REP").setRequired(true))
+        .addIntegerOption(option => option.setName("cantidad").setDescription("Cantidad de REP a otorgar").setMinValue(1).setMaxValue(1000).setRequired(true))
+        .addStringOption(option => option.setName("motivo").setDescription("Motivo del ajuste").setMinLength(3).setMaxLength(180).setRequired(true))
     ),
   async execute(interaction) {
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
       return interaction.reply({ content: "No tenés permiso para usar este comando.", ephemeral: true });
+    }
+    if(interaction.options.getSubcommand()==="rep"){
+      const user=interaction.options.getUser("usuario",true);
+      const amount=interaction.options.getInteger("cantidad",true);
+      const reason=interaction.options.getString("motivo",true);
+      if(user.bot)return interaction.reply({content:"No se puede modificar la REP de un bot.",ephemeral:true});
+      const result=adjustAdminReputation(user.id,amount);
+      if(!result.ok)return interaction.reply({content:result.error,ephemeral:true});
+      const embed=new EmbedBuilder().setColor(0x58c9a5).setDescription(`✨ **${user}** recibió **+${amount} REP** por intervención administrativa.\n**Nuevo total:** ${result.reputation} REP\n**Motivo:** ${reason}`);
+      return interaction.reply({embeds:[embed]});
     }
     const user = interaction.options.getUser("usuario", true);
     const titleId = interaction.options.getString("titulo", true);
