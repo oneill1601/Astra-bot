@@ -45,8 +45,8 @@ module.exports = {
     const subcommand = interaction.options.getSubcommand();
     const user = interaction.options.getUser("usuario", true);
 
-    if (user.bot) {
-      return interaction.reply({ content: "No se puede modificar la REP ni entregar títulos a un bot.", ephemeral: true });
+    if ((group === "dar" || group === "quitar") && subcommand === "rep" && user.bot) {
+      return interaction.reply({ content: "No se puede modificar la REP de un bot.", ephemeral: true });
     }
 
     if (group === "dar" && subcommand === "rep") {
