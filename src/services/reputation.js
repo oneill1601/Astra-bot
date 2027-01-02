@@ -1,4 +1,4 @@
-const { db, getUser, recordValidActivity } = require("../db/database");
+const { db, getUser, recordValidActivity, recordValidMessage } = require("../db/database");
 const DAY = 86400000;
 const ACTIVITY_COOLDOWN = 20 * 60 * 1000;
 const DAILY_ACTIVITY_CAP = 5;
@@ -29,6 +29,7 @@ function recordActivity(userId, message) {
   const user = getUser(userId);
   const day = new Date(now).toISOString().slice(0, 10);
   if (!message.content || message.content.trim().length < 12 || message.content.startsWith("/")) return false;
+  recordValidMessage(userId, now);
   if (now - user.last_activity_at < ACTIVITY_COOLDOWN) return false;
   const todayCount = user.activity_day === day ? user.activity_today : 0;
   if (todayCount >= DAILY_ACTIVITY_CAP) return false;
