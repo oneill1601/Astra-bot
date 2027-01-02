@@ -4,7 +4,7 @@ const path = require("node:path");
 const { Client, Collection, GatewayIntentBits, Events, EmbedBuilder } = require("discord.js");
 const { recordActivity } = require("./services/reputation");
 const { checkTitleUnlocks } = require("./services/titleProgress");
-const { setJoinedAt, startVoiceSession, finishVoiceSession } = require("./db/database");
+const { setJoinedAt, resetVoiceSessions, startVoiceSession, finishVoiceSession } = require("./db/database");
 const TITLES = require("./utils/titles");
 if (!process.env.DISCORD_TOKEN) throw new Error("Falta DISCORD_TOKEN en .env");
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildVoiceStates] });
@@ -23,6 +23,8 @@ async function announceTitles(channel, userId, titleIds) {
 }
 client.once(Events.ClientReady, async c => {
   console.log(`Astra V1 conectado como ${c.user.tag}`);
+  // Clear stale sessions so bot downtime is never counted as voice activity.
+  resetVoiceSessions();
   // Sync actual server join dates and start tracking members already in voice.
   for (const guild of c.guilds.cache.values()) {
     try {
