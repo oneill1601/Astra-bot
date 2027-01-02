@@ -16,10 +16,13 @@ module.exports = {
     const embed = new EmbedBuilder().setColor(0x9b72cf)
       .setDescription(`✨ **${target}** recibió 1 REP de **${interaction.user}**.\n**${interaction.user.username}** transfirió 1 REP y ahora tiene **${require("../db/database").getUser(interaction.user.id).reputation}**.\n**Motivo:** ${reason}\nTe quedan **${result.remaining}** reconocimientos disponibles.`);
     await interaction.reply({ embeds: [embed] });
-    const unlocked = [...checkTitleUnlocks(interaction.user.id), ...checkTitleUnlocks(target.id)];
-    for (const titleId of unlocked) {
+    const unlocks = [
+      { userId: interaction.user.id, titles: checkTitleUnlocks(interaction.user.id) },
+      { userId: target.id, titles: checkTitleUnlocks(target.id) }
+    ];
+    for (const entry of unlocks) for (const titleId of entry.titles) {
       const title = TITLES[titleId];
-      if (title) await interaction.channel.send({ embeds: [new EmbedBuilder().setColor(parseInt(title.color.slice(1),16)).setDescription(`🏅 **<@${interaction.user.id}>** desbloqueó el título **${title.name}**.`)] });
+      if (title) await interaction.channel.send({ embeds: [new EmbedBuilder().setColor(parseInt(title.color.slice(1),16)).setDescription(`🏅 <@${entry.userId}> desbloqueó el título **${title.name}**.`)] });
     }
   }
 };
