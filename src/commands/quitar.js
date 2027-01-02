@@ -23,7 +23,7 @@ module.exports = {
     const result=adjustAdminReputation(user.id,-amount);
     if(!result.ok)return interaction.reply({content:result.error,ephemeral:true});
     const embed=new EmbedBuilder().setColor(0xe87979)
-      .setDescription(`➖ A **${user}** se le retiraron **${amount} REP**.\\n**Nuevo total:** ${result.reputation} REP\\n**Motivo:** ${reason}`);
+      .setDescription(`➖ A **${user}** se le retiraron **${amount} REP**.\n**Nuevo total:** ${result.reputation} REP\n**Motivo:** ${reason}`);
     return interaction.reply({embeds:[embed]});
   }
 };
