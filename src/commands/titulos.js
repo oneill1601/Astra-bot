@@ -14,7 +14,9 @@ module.exports = {
       sub.setName("equipar").setDescription("Mostrar uno de tus títulos en el perfil.")
         .addStringOption(option => option.setName("titulo").setDescription("Título que querés equipar").setRequired(true).addChoices(...choices)))
     .addSubcommand(sub =>
-      sub.setName("quitar").setDescription("Volver al título predeterminado Member of Astra.")),
+      sub.setName("quitar").setDescription("Volver al título predeterminado Member of Astra."))
+    .addSubcommand(sub =>
+      sub.setName("requisitos").setDescription("Ver cómo desbloquear los títulos de Astra.")),
   async execute(interaction) {
     const sub = interaction.options.getSubcommand();
     const owned = getUserTitles(interaction.user.id);
@@ -26,6 +28,19 @@ module.exports = {
         if (title) lines.push((row.title_id === equipped ? "✦ " : "• ") + title.name + (row.title_id === equipped ? "  *(equipado)*" : ""));
       }
       const embed = new EmbedBuilder().setColor(0x9b72cf).setTitle("Tus títulos de Astra").setDescription(lines.join("\n"));
+      return interaction.reply({ embeds: [embed], ephemeral: true });
+    }
+    if (sub === "requisitos") {
+      const requirements = [
+        "**Habitual** — participar en 7 días distintos.",
+        "**Conocido** — participar en 30 días distintos.",
+        "**Veterano** — llevar 90 días en el servidor.",
+        "**Incansable** — participar 30 días consecutivos.",
+        "**Leyenda del Chat** — acumular 1.000 mensajes válidos (se cuenta como máximo uno por minuto).",
+        "**Voz de Astra** — acumular 20 horas en canales de voz.",
+        "**Pilar de la Comunidad** — recibir 50 puntos de REP de otros miembros."
+      ];
+      const embed = new EmbedBuilder().setColor(0x9b72cf).setTitle("Cómo conseguir títulos").setDescription(requirements.join("\\n"));
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
     if (sub === "equipar") {
