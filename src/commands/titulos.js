@@ -40,7 +40,7 @@ module.exports = {
         "**Voz de Astra** — acumular 20 horas en canales de voz.",
         "**Pilar de la Comunidad** — recibir 50 puntos de REP de otros miembros."
       ];
-      const embed = new EmbedBuilder().setColor(0x9b72cf).setTitle("Cómo conseguir títulos").setDescription(requirements.join("\\n"));
+      const embed = new EmbedBuilder().setColor(0x9b72cf).setTitle("Cómo conseguir títulos").setDescription(requirements.join("\n"));
       return interaction.reply({ embeds: [embed], ephemeral: true });
     }
     if (sub === "equipar") {
