@@ -33,6 +33,7 @@ function recordValidMessage(userId,now=Date.now()){
 }
 function getActiveDayCount(userId){return db.prepare("SELECT COUNT(*) AS total FROM activity_days WHERE user_id=?").get(userId).total;}
 function getActiveDays(userId){return db.prepare("SELECT day FROM activity_days WHERE user_id=? ORDER BY day DESC").all(userId).map(row=>row.day);}
+function resetVoiceSessions(){db.prepare("DELETE FROM voice_sessions").run();}
 function startVoiceSession(userId,joinedAt=Date.now()){
   getUser(userId);
   db.prepare("INSERT INTO voice_sessions (user_id,joined_at) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING").run(userId,joinedAt);
@@ -74,4 +75,4 @@ function unequipTitle(userId){
   db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
   db.prepare("UPDATE user_profile_settings SET title_id=NULL WHERE user_id=?").run(userId);
 }
-module.exports={db,getUser,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
+module.exports={db,getUser,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
