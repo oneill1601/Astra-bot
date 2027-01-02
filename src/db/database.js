@@ -5,7 +5,7 @@ const dataDir=path.join(process.cwd(),"data");
 fs.mkdirSync(dataDir,{recursive:true});
 const db=new Database(path.join(dataDir,"astra.sqlite"));
 db.pragma("journal_mode = WAL");
-db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation INTEGER NOT NULL DEFAULT 0, social_rep INTEGER NOT NULL DEFAULT 0, activity_rep INTEGER NOT NULL DEFAULT 0, last_activity_at INTEGER NOT NULL DEFAULT 0, activity_day TEXT NOT NULL DEFAULT '', activity_today INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, joined_at INTEGER NOT NULL DEFAULT 0, valid_messages INTEGER NOT NULL DEFAULT 0, voice_time_ms INTEGER NOT NULL DEFAULT 0);"+
+db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation INTEGER NOT NULL DEFAULT 0, social_rep INTEGER NOT NULL DEFAULT 0, activity_rep INTEGER NOT NULL DEFAULT 0, last_activity_at INTEGER NOT NULL DEFAULT 0, activity_day TEXT NOT NULL DEFAULT '', activity_today INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, joined_at INTEGER NOT NULL DEFAULT 0, valid_messages INTEGER NOT NULL DEFAULT 0, voice_time_ms INTEGER NOT NULL DEFAULT 0, admin_rep INTEGER NOT NULL DEFAULT 0);"+
 "CREATE TABLE IF NOT EXISTS rep_awards (id INTEGER PRIMARY KEY AUTOINCREMENT, giver_id TEXT NOT NULL, receiver_id TEXT NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL);"+
 "CREATE INDEX IF NOT EXISTS idx_awards_giver_time ON rep_awards(giver_id, created_at);"+
 "CREATE INDEX IF NOT EXISTS idx_awards_pair_time ON rep_awards(giver_id, receiver_id, created_at);"+
@@ -15,7 +15,7 @@ db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation 
 "CREATE TABLE IF NOT EXISTS user_profile_settings (user_id TEXT PRIMARY KEY, background_id TEXT NOT NULL DEFAULT 'prede_1');"+
 "CREATE TABLE IF NOT EXISTS user_titles (user_id TEXT NOT NULL, title_id TEXT NOT NULL, obtained_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id,title_id));");
 const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
-for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["last_valid_message_at","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"]]){
+for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["last_valid_message_at","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"],["admin_rep","INTEGER NOT NULL DEFAULT 0"]]){
   if(!userColumns.includes(name)) db.exec("ALTER TABLE users ADD COLUMN "+name+" "+definition);
 }
 const profileColumns=db.prepare("PRAGMA table_info(user_profile_settings)").all().map(column=>column.name);
@@ -75,4 +75,4 @@ function unequipTitle(userId){
   db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
   db.prepare("UPDATE user_profile_settings SET title_id=NULL WHERE user_id=?").run(userId);
 }
-module.exports={db,getUser,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
+module.exports={db,getUser,adjustAdminReputation,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
