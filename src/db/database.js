@@ -15,7 +15,7 @@ db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation 
 "CREATE TABLE IF NOT EXISTS user_profile_settings (user_id TEXT PRIMARY KEY, background_id TEXT NOT NULL DEFAULT 'prede_1');"+
 "CREATE TABLE IF NOT EXISTS user_titles (user_id TEXT NOT NULL, title_id TEXT NOT NULL, obtained_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id,title_id));");
 const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
-for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"]]){
+for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["last_valid_message_at","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"]]){
   if(!userColumns.includes(name)) db.exec("ALTER TABLE users ADD COLUMN "+name+" "+definition);
 }
 const profileColumns=db.prepare("PRAGMA table_info(user_profile_settings)").all().map(column=>column.name);
@@ -24,11 +24,12 @@ if(!profileColumns.includes("title_id")) db.exec("ALTER TABLE user_profile_setti
 const ensureUser=db.prepare("INSERT OR IGNORE INTO users (user_id,created_at) VALUES (?,?)");
 function getUser(userId){ensureUser.run(userId,Date.now());return db.prepare("SELECT * FROM users WHERE user_id=?").get(userId);}
 function setJoinedAt(userId,timestamp){getUser(userId);db.prepare("UPDATE users SET joined_at=? WHERE user_id=?").run(timestamp,userId);}
-function recordValidActivity(userId,day){
-  db.transaction(()=>{
-    db.prepare("INSERT OR IGNORE INTO activity_days (user_id,day) VALUES (?,?)").run(userId,day);
-    db.prepare("UPDATE users SET valid_messages=valid_messages+1 WHERE user_id=?").run(userId);
-  })();
+function recordValidActivity(userId,day){db.prepare("INSERT OR IGNORE INTO activity_days (user_id,day) VALUES (?,?)").run(userId,day);}
+function recordValidMessage(userId,now=Date.now()){
+  const user=getUser(userId);
+  if(now-user.last_valid_message_at<60000)return false;
+  db.prepare("UPDATE users SET valid_messages=valid_messages+1,last_valid_message_at=? WHERE user_id=?").run(now,userId);
+  return true;
 }
 function getActiveDayCount(userId){return db.prepare("SELECT COUNT(*) AS total FROM activity_days WHERE user_id=?").get(userId).total;}
 function getActiveDays(userId){return db.prepare("SELECT day FROM activity_days WHERE user_id=? ORDER BY day DESC").all(userId).map(row=>row.day);}
@@ -73,4 +74,4 @@ function unequipTitle(userId){
   db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
   db.prepare("UPDATE user_profile_settings SET title_id=NULL WHERE user_id=?").run(userId);
 }
-module.exports={db,getUser,setJoinedAt,recordValidActivity,getActiveDayCount,getActiveDays,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
+module.exports={db,getUser,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
