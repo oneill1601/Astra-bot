@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require("discord.js");
-const { giveTitle } = require("../db/database");
+const { giveTitle, adjustAdminReputation } = require("../db/database");
 const TITLES = require("../utils/titles");
 
 module.exports = {
