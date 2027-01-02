@@ -13,8 +13,11 @@ db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation 
 "CREATE TABLE IF NOT EXISTS activity_days (user_id TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (user_id,day));"+
 "CREATE TABLE IF NOT EXISTS voice_sessions (user_id TEXT PRIMARY KEY, joined_at INTEGER NOT NULL);"+
 "CREATE TABLE IF NOT EXISTS user_profile_settings (user_id TEXT PRIMARY KEY, background_id TEXT NOT NULL DEFAULT 'prede_1');"+
-"CREATE TABLE IF NOT EXISTS user_titles (user_id TEXT NOT NULL, title_id TEXT NOT NULL, obtained_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id,title_id));");
-const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
+"CREATE TABLE IF NOT EXISTS user_titles (user_id TEXT NOT NULL, title_id TEXT NOT NULL, obtained_at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id,title_id));"+
+"CREATE TABLE IF NOT EXISTS thanks_state (user_id TEXT PRIMARY KEY, available INTEGER NOT NULL DEFAULT 3, next_recharge_at INTEGER);"+
+"CREATE TABLE IF NOT EXISTS thanks_history (giver_id TEXT NOT NULL, receiver_id TEXT NOT NULL, created_at INTEGER NOT NULL);"+
+"CREATE INDEX IF NOT EXISTS idx_thanks_pair_time ON thanks_history(giver_id,receiver_id,created_at);");
+const awardColumns=db.prepare("PRAGMA table_info(rep_awards)").all().map(column=>column.name);\nif(!awardColumns.includes("amount")) db.exec("ALTER TABLE rep_awards ADD COLUMN amount INTEGER NOT NULL DEFAULT 1");\nconst userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
 for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["last_valid_message_at","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"],["admin_rep","INTEGER NOT NULL DEFAULT 0"]]){
   if(!userColumns.includes(name)) db.exec("ALTER TABLE users ADD COLUMN "+name+" "+definition);
 }
@@ -53,7 +56,37 @@ function getVoiceTimeMs(userId){
   const session=db.prepare("SELECT joined_at FROM voice_sessions WHERE user_id=?").get(userId);
   return user.voice_time_ms+(session?Math.max(0,Date.now()-session.joined_at):0);
 }
-function getReceivedRepCount(userId){return db.prepare("SELECT COUNT(*) AS total FROM rep_awards WHERE receiver_id=?").get(userId).total;}
+function refreshThanks(userId,now=Date.now()){
+  db.prepare("INSERT OR IGNORE INTO thanks_state (user_id,available,next_recharge_at) VALUES (?,3,NULL)").run(userId);
+  let state=db.prepare("SELECT * FROM thanks_state WHERE user_id=?").get(userId);
+  if(state.available<3 && state.next_recharge_at && now>=state.next_recharge_at){
+    const gained=Math.min(3-state.available,1+Math.floor((now-state.next_recharge_at)/(4*60*60*1000)));
+    const available=state.available+gained;
+    const next=available>=3?null:state.next_recharge_at+gained*4*60*60*1000;
+    db.prepare("UPDATE thanks_state SET available=?,next_recharge_at=? WHERE user_id=?").run(available,next,userId);
+    state=db.prepare("SELECT * FROM thanks_state WHERE user_id=?").get(userId);
+  }
+  return state;
+}
+function getThanksStatus(userId,now=Date.now()){return refreshThanks(userId,now);}
+function giveThanks(giverId,receiverId,reason,now=Date.now()){
+  if(giverId===receiverId)return {ok:false,error:"No podés agradecerte a vos mismo."};
+  if(!reason||reason.trim().length<5)return {ok:false,error:"Contá brevemente por qué querés agradecerle (mínimo 5 caracteres)."};
+  getUser(receiverId);
+  const previous=db.prepare("SELECT created_at FROM thanks_history WHERE giver_id=? AND receiver_id=? ORDER BY created_at DESC LIMIT 1").get(giverId,receiverId);
+  if(previous&&now-previous.created_at<86400000)return {ok:false,error:"Ya le agradeciste a esa persona. Podés volver a hacerlo cuando pasen 24 horas."};
+  const state=refreshThanks(giverId,now);
+  if(state.available<1)return {ok:false,error:"Te quedaste sin agradecimientos disponibles.",status:state};
+  db.transaction(()=>{
+    const next=state.available===3?now+4*60*60*1000:state.next_recharge_at;
+    db.prepare("UPDATE thanks_state SET available=available-1,next_recharge_at=? WHERE user_id=?").run(next,giverId);
+    db.prepare("INSERT INTO thanks_history (giver_id,receiver_id,created_at) VALUES (?,?,?)").run(giverId,receiverId,now);
+    db.prepare("INSERT INTO rep_awards (giver_id,receiver_id,reason,created_at,amount) VALUES (?,?,?,?,2)").run(giverId,receiverId,"Agradecimiento: "+reason.trim(),now);
+    db.prepare("UPDATE users SET reputation=reputation+2,social_rep=social_rep+2 WHERE user_id=?").run(receiverId);
+  })();
+  return {ok:true,status:refreshThanks(giverId,now)};
+}
+function getReceivedRepCount(userId){return db.prepare("SELECT COALESCE(SUM(amount),0) AS total FROM rep_awards WHERE receiver_id=?").get(userId).total;}
 function getProfileSettings(userId){db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);return db.prepare("SELECT * FROM user_profile_settings WHERE user_id=?").get(userId);}
 function setProfileBackground(userId,backgroundId){db.prepare("INSERT INTO user_profile_settings (user_id,background_id) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET background_id=excluded.background_id").run(userId,backgroundId);return getProfileSettings(userId);}
 function getUserTitleCount(userId){return 1+db.prepare("SELECT COUNT(*) AS total FROM user_titles WHERE user_id=?").get(userId).total;}
@@ -82,4 +115,4 @@ function adjustAdminReputation(userId,amount){
   db.prepare("UPDATE users SET reputation=reputation+?,admin_rep=admin_rep+? WHERE user_id=?").run(amount,amount,userId);
   return {ok:true,reputation:user.reputation+amount};
 }
-module.exports={db,getUser,adjustAdminReputation,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
+module.exports={db,getUser,adjustAdminReputation,setJoinedAt,recordValidActivity,recordValidMessage,getActiveDayCount,getActiveDays,resetVoiceSessions,startVoiceSession,finishVoiceSession,getVoiceTimeMs,getReceivedRepCount,getThanksStatus,giveThanks,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
