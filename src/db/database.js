@@ -15,5 +15,15 @@ const ensureUser=db.prepare("INSERT OR IGNORE INTO users (user_id,created_at) VA
 function getUser(userId){ensureUser.run(userId,Date.now());return db.prepare("SELECT * FROM users WHERE user_id=?").get(userId);}
 function getProfileSettings(userId){db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);return db.prepare("SELECT * FROM user_profile_settings WHERE user_id=?").get(userId);}
 function setProfileBackground(userId,backgroundId){db.prepare("INSERT INTO user_profile_settings (user_id,background_id) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET background_id=excluded.background_id").run(userId,backgroundId);return getProfileSettings(userId);}
-function getUserTitleCount(userId){return db.prepare("SELECT COUNT(*) AS total FROM user_titles WHERE user_id=?").get(userId).total;}
-module.exports={db,getUser,getProfileSettings,setProfileBackground,getUserTitleCount};
+function getUserTitleCount(userId){return 1+db.prepare("SELECT COUNT(*) AS total FROM user_titles WHERE user_id=?").get(userId).total;}
+function giveTitle(userId,titleId){getUser(userId);const result=db.prepare("INSERT OR IGNORE INTO user_titles (user_id,title_id,obtained_at) VALUES (?,?,?)").run(userId,titleId,Date.now());return {added:result.changes>0};}
+function getEquippedTitle(userId){
+  const row=db.prepare("SELECT title_id FROM user_profile_settings WHERE user_id=?").get(userId);
+  if(!row||!row.title_id)return null;
+  return row.title_id;
+}
+function equipTitle(userId,titleId){
+  db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
+  db.prepare("UPDATE user_profile_settings SET title_id=? WHERE user_id=?").run(titleId,userId);
+}
+module.exports={db,getUser,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,equipTitle};
