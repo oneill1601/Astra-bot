@@ -25,8 +25,18 @@ function getEquippedTitle(userId){
   if(!row||!row.title_id)return null;
   return row.title_id;
 }
+function getUserTitles(userId){
+  return db.prepare("SELECT title_id,obtained_at FROM user_titles WHERE user_id=? ORDER BY obtained_at ASC").all(userId);
+}
 function equipTitle(userId,titleId){
+  const owned=db.prepare("SELECT 1 FROM user_titles WHERE user_id=? AND title_id=?").get(userId,titleId);
+  if(!owned)return false;
   db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
   db.prepare("UPDATE user_profile_settings SET title_id=? WHERE user_id=?").run(titleId,userId);
+  return true;
 }
-module.exports={db,getUser,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,equipTitle};
+function unequipTitle(userId){
+  db.prepare("INSERT OR IGNORE INTO user_profile_settings (user_id) VALUES (?)").run(userId);
+  db.prepare("UPDATE user_profile_settings SET title_id=NULL WHERE user_id=?").run(userId);
+}
+module.exports={db,getUser,getProfileSettings,setProfileBackground,getUserTitleCount,giveTitle,getEquippedTitle,getUserTitles,equipTitle,unequipTitle};
