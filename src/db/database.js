@@ -17,7 +17,9 @@ db.exec("CREATE TABLE IF NOT EXISTS users (user_id TEXT PRIMARY KEY, reputation 
 "CREATE TABLE IF NOT EXISTS thanks_state (user_id TEXT PRIMARY KEY, available INTEGER NOT NULL DEFAULT 3, next_recharge_at INTEGER);"+
 "CREATE TABLE IF NOT EXISTS thanks_history (giver_id TEXT NOT NULL, receiver_id TEXT NOT NULL, created_at INTEGER NOT NULL);"+
 "CREATE INDEX IF NOT EXISTS idx_thanks_pair_time ON thanks_history(giver_id,receiver_id,created_at);");
-const awardColumns=db.prepare("PRAGMA table_info(rep_awards)").all().map(column=>column.name);\nif(!awardColumns.includes("amount")) db.exec("ALTER TABLE rep_awards ADD COLUMN amount INTEGER NOT NULL DEFAULT 1");\nconst userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
+const awardColumns=db.prepare("PRAGMA table_info(rep_awards)").all().map(column=>column.name);
+if(!awardColumns.includes("amount")) db.exec("ALTER TABLE rep_awards ADD COLUMN amount INTEGER NOT NULL DEFAULT 1");
+const userColumns=db.prepare("PRAGMA table_info(users)").all().map(column=>column.name);
 for(const [name,definition] of [["joined_at","INTEGER NOT NULL DEFAULT 0"],["valid_messages","INTEGER NOT NULL DEFAULT 0"],["last_valid_message_at","INTEGER NOT NULL DEFAULT 0"],["voice_time_ms","INTEGER NOT NULL DEFAULT 0"],["admin_rep","INTEGER NOT NULL DEFAULT 0"]]){
   if(!userColumns.includes(name)) db.exec("ALTER TABLE users ADD COLUMN "+name+" "+definition);
 }
